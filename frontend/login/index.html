@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html" aria-current="page">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="auth-section" aria-labelledby="login-heading">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 id="login-heading">Welcome Back</h1>
+          <p>Log in to your account to manage and publish posts.</p>
+        </div>
+
+        <div id="login-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="intern@codomax.com"
+              autocomplete="email"
+              required
+            >
+            <span id="email-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                class="toggle-password-btn"
+                aria-label="Show password"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+            <span id="password-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label" for="remember-me">
+              <input type="checkbox" id="remember-me" name="rememberMe">
+              <span>Remember me</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary">Log In</button>
+        </form>
+
+        <p class="auth-footer-prompt">
+          Don't have an account? <a href="../register/index.html">Register here</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
