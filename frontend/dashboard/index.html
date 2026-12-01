@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html" aria-current="page">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="dashboard-header" aria-labelledby="dashboard-greeting">
+      <div class="dashboard-greeting-block">
+        <h1 id="dashboard-greeting">Welcome to Your Dashboard</h1>
+        <p id="dashboard-user-subtitle">Manage your published articles and track your writing progress.</p>
+      </div>
+      <div class="dashboard-actions">
+        <a href="../create-blog/index.html" class="btn-primary">+ Create New Blog</a>
+        <button type="button" id="logout-btn" class="btn-secondary">Logout</button>
+      </div>
+    </section>
+
+    <div id="guest-banner" class="guest-banner" role="status" hidden>
+      <p>You are viewing the dashboard in guest preview mode. <a href="../login/index.html">Log in here</a> to personalize your session.</p>
+    </div>
+
+    <section class="stats-grid" aria-label="Dashboard Overview Stats">
+      <article class="stat-card">
+        <span class="stat-label">Total Posts</span>
+        <strong id="stat-total-posts" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Categories Covered</span>
+        <strong id="stat-categories" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Account Status</span>
+        <strong id="stat-account-status" class="stat-value">Guest</strong>
+      </article>
+    </section>
+
+    <section class="posts-section" aria-labelledby="my-posts-title">
+      <div class="posts-toolbar">
+        <h2 id="my-posts-title">My Blog Posts</h2>
+        <div class="toolbar-controls">
+          <label class="sr-only" for="search-posts">Search posts by title</label>
+          <input
+            type="search"
+            id="search-posts"
+            placeholder="Search posts by title..."
+            aria-label="Search posts by title"
+          >
+          <label class="sr-only" for="filter-category">Filter by category</label>
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="posts-grid" class="posts-grid"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3>No matching blog posts found</h3>
+        <p>Start sharing your engineering insights with the community by creating a new post.</p>
+        <a href="../create-blog/index.html" class="btn-primary">Write Your First Post</a>
+      </div>
+    </section>
+  </main>
+
+  <div
+    id="post-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-post-title"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modal-post-category" class="category-badge">General</span>
+        <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Close post preview">&times;</button>
+      </div>
+      <h2 id="modal-post-title"></h2>
+      <p id="modal-post-meta" class="modal-meta"></p>
+      <div id="modal-post-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="modal-done-btn" class="btn-primary">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
