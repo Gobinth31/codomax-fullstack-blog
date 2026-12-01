@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html" aria-current="page">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="auth-section" aria-labelledby="register-heading">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 id="register-heading">Create Your Account</h1>
+          <p>Join Codomax Blog to publish articles and engage with the community.</p>
+        </div>
+
+        <div id="register-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label for="full-name">Full Name</label>
+            <input
+              type="text"
+              id="full-name"
+              name="fullName"
+              placeholder="Alex Rivera"
+              autocomplete="name"
+              required
+            >
+            <span id="full-name-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            >
+            <span id="email-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+                aria-describedby="password-hint"
+                required
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                class="toggle-password-btn"
+                aria-label="Show password"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+            <small id="password-hint" class="field-hint">Must be at least 8 characters and include at least one letter and one number.</small>
+            <span id="password-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm-password">Confirm Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="confirm-password"
+                name="confirmPassword"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              >
+              <button
+                type="button"
+                id="toggle-confirm-password"
+                class="toggle-password-btn"
+                aria-label="Show confirm password"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+            <span id="confirm-password-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label" for="terms">
+              <input type="checkbox" id="terms" name="terms" required>
+              <span>I agree to the Terms &amp; Conditions</span>
+            </label>
+            <span id="terms-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn-primary">Create Account</button>
+        </form>
+
+        <p class="auth-footer-prompt">
+          Already have an account? <a href="../login/index.html">Log in here</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
