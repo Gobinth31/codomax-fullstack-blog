@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Create Blog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html" aria-current="page">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-header" aria-labelledby="create-blog-heading">
+      <div class="page-header-text">
+        <h1 id="create-blog-heading">Create a New Blog Post</h1>
+        <p id="create-blog-subtitle">Write, preview, and publish your engineering insights to the Codomax community.</p>
+      </div>
+      <div class="page-header-actions">
+        <a href="../dashboard/index.html" class="btn-secondary">Back to Dashboard</a>
+      </div>
+    </section>
+
+    <div id="guest-banner" class="guest-banner" role="status" hidden>
+      <p>You are creating a post in guest mode. <a href="../login/index.html">Log in here</a> to auto-fill your author profile.</p>
+    </div>
+
+    <section class="editor-card" aria-label="Blog Post Editor">
+      <div id="create-blog-alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <form id="create-blog-form" novalidate>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="blog-title">Post Title</label>
+            <span id="title-counter" class="char-counter" aria-live="polite">0 / 120</span>
+          </div>
+          <input
+            type="text"
+            id="blog-title"
+            name="title"
+            maxlength="120"
+            placeholder="e.g., Building Accessible Layouts with Semantic HTML5"
+            required
+          >
+          <span id="blog-title-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="blog-category">Category</label>
+            <select id="blog-category" name="category" required>
+              <option value="">Select a category</option>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Full Stack">Full Stack</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Database">Database</option>
+              <option value="AI & ML">AI &amp; ML</option>
+              <option value="Career">Career</option>
+              <option value="General">General</option>
+            </select>
+            <span id="blog-category-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="blog-author">Author Name</label>
+            <input
+              type="text"
+              id="blog-author"
+              name="author"
+              maxlength="80"
+              placeholder="e.g., Alex Rivera"
+              autocomplete="name"
+              required
+            >
+            <span id="blog-author-error" class="field-error" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="blog-excerpt">Short Excerpt <span class="optional-tag">(Optional)</span></label>
+            <span id="excerpt-counter" class="char-counter" aria-live="polite">0 / 200</span>
+          </div>
+          <input
+            type="text"
+            id="blog-excerpt"
+            name="excerpt"
+            maxlength="200"
+            placeholder="A brief 1-2 sentence summary shown on the Home and Dashboard cards"
+            aria-describedby="excerpt-hint"
+          >
+          <small id="excerpt-hint" class="field-hint">Leave blank to automatically generate an excerpt from your article content.</small>
+          <span id="blog-excerpt-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="blog-content">Article Content</label>
+            <span id="content-stats" class="char-counter" aria-live="polite">0 words &middot; 0 chars</span>
+          </div>
+          <textarea
+            id="blog-content"
+            name="content"
+            rows="12"
+            placeholder="Write your technical deep dive, code walkthrough, or lessons learned..."
+            aria-describedby="content-hint"
+            required
+          ></textarea>
+          <small id="content-hint" class="field-hint">Minimum 50 characters required. Drafts are saved automatically in your browser.</small>
+          <span id="blog-content-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="clear-draft-btn" class="btn-secondary">Clear Draft</button>
+          <div class="form-actions-primary">
+            <button type="button" id="preview-btn" class="btn-secondary">Preview Post</button>
+            <button type="submit" id="publish-btn" class="btn-primary">Publish Post</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div
+    id="preview-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-modal-title"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="preview-modal-category" class="category-badge">General</span>
+        <button type="button" id="close-preview-btn" class="modal-close-btn" aria-label="Close post preview">&times;</button>
+      </div>
+      <h2 id="preview-modal-title">Untitled Post</h2>
+      <p id="preview-modal-meta" class="modal-meta"></p>
+      <div id="preview-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="preview-done-btn" class="btn-primary">Back to Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
