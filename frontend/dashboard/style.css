@@ -167,6 +167,10 @@ header nav ul a[aria-current="page"] {
   border-color: var(--color-text-muted);
 }
 
+#logout-btn[hidden] {
+  display: none;
+}
+
 .btn-danger {
   background-color: var(--color-danger-soft);
   color: var(--color-danger);

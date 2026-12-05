@@ -76,8 +76,20 @@ function loadStoredBlogs() {
     return;
   }
 
+  const starterArticles = new Map(
+    [...postsSection.querySelectorAll("article[data-post-id]")].map((article) => [
+      article.dataset.postId,
+      article,
+    ])
+  );
+
   storedBlogs.forEach((post) => {
     if (!post || typeof post !== "object") return;
+    const starterArticle = starterArticles.get(post.id);
+    if (starterArticle) {
+      if (post.content) starterArticle.dataset.fullContent = post.content;
+      return;
+    }
     const article = createBlogArticleElement(post);
     postsSection.appendChild(article);
   });

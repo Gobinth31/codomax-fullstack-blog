@@ -121,7 +121,7 @@ function initLoginForm() {
     }
 
     const sessionUser = {
-      name: authenticatedUser.name || "Codomax User",
+      name: authenticatedUser.name || authenticatedUser.fullName || "Codomax User",
       email: authenticatedUser.email,
       rememberMe: Boolean(rememberCheckbox?.checked),
       loggedInAt: new Date().toISOString(),
