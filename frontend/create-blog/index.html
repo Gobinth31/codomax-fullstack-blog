@@ -32,13 +32,15 @@
     </section>
 
     <div id="guest-banner" class="guest-banner" role="status" hidden>
-      <p>You are creating a post in guest mode. <a href="../login/index.html">Log in here</a> to auto-fill your author profile.</p>
+      <p>You can draft and preview as a guest. <a href="../login/index.html">Log in here</a> to publish.</p>
     </div>
+
+    <p id="session-status" role="status">Checking sign-in…</p>
 
     <section class="editor-card" aria-label="Blog Post Editor">
       <div id="create-blog-alert" class="alert" role="alert" aria-live="polite" hidden></div>
 
-      <form id="create-blog-form" novalidate>
+      <form id="create-blog-form" method="post" novalidate>
         <div class="form-group">
           <div class="label-row">
             <label for="blog-title">Post Title</label>
@@ -78,12 +80,9 @@
               type="text"
               id="blog-author"
               name="author"
-              maxlength="80"
-              placeholder="e.g., Alex Rivera"
-              autocomplete="name"
-              required
+              placeholder="Sign in to set the author"
+              readonly
             >
-            <span id="blog-author-error" class="field-error" aria-live="polite"></span>
           </div>
         </div>
 
@@ -113,6 +112,7 @@
             id="blog-content"
             name="content"
             rows="12"
+            maxlength="12000"
             placeholder="Write your technical deep dive, code walkthrough, or lessons learned..."
             aria-describedby="content-hint"
             required
@@ -125,7 +125,7 @@
           <button type="button" id="clear-draft-btn" class="btn-secondary">Clear Draft</button>
           <div class="form-actions-primary">
             <button type="button" id="preview-btn" class="btn-secondary">Preview Post</button>
-            <button type="submit" id="publish-btn" class="btn-primary">Publish Post</button>
+            <button type="submit" id="publish-btn" class="btn-primary" disabled>Publish Post</button>
           </div>
         </div>
       </form>
@@ -167,6 +167,7 @@
     </nav>
   </footer>
 
+  <script src="../shared/api.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

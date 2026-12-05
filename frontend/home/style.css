@@ -166,6 +166,11 @@ section[aria-labelledby="latest-posts-title"] {
   letter-spacing: -0.02em;
 }
 
+#posts-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 section[aria-labelledby="latest-posts-title"] article {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);

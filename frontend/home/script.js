@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initActiveNav();
   initMobileNav();
   initSmoothScroll();
-  loadStoredBlogs();
+  loadBlogs();
   initReadMoreModal();
 });
 
@@ -60,39 +60,21 @@ function initSmoothScroll() {
   });
 }
 
-function loadStoredBlogs() {
+async function loadBlogs() {
   const postsSection = document.querySelector('section[aria-labelledby="latest-posts-title"]');
-  if (!postsSection) return;
-
-  let storedBlogs = [];
+  const status = document.getElementById("posts-status");
+  status.textContent = "Loading blog posts…";
+  status.hidden = false;
   try {
-    const raw = localStorage.getItem("codomax_blogs");
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      storedBlogs = parsed;
-    }
-  } catch {
-    return;
+    const { blogs } = await BlogApi.request("/blogs");
+    const cards = blogs.map(createBlogArticleElement);
+    postsSection.querySelectorAll("article").forEach((article) => article.remove());
+    postsSection.append(...cards);
+    status.textContent = blogs.length ? "" : "No blog posts have been published yet.";
+    status.hidden = blogs.length > 0;
+  } catch (error) {
+    status.textContent = error.message + " Showing sample posts.";
   }
-
-  const starterArticles = new Map(
-    [...postsSection.querySelectorAll("article[data-post-id]")].map((article) => [
-      article.dataset.postId,
-      article,
-    ])
-  );
-
-  storedBlogs.forEach((post) => {
-    if (!post || typeof post !== "object") return;
-    const starterArticle = starterArticles.get(post.id);
-    if (starterArticle) {
-      if (post.content) starterArticle.dataset.fullContent = post.content;
-      return;
-    }
-    const article = createBlogArticleElement(post);
-    postsSection.appendChild(article);
-  });
 }
 
 function createBlogArticleElement(post) {
@@ -113,7 +95,7 @@ function createBlogArticleElement(post) {
   const timeEl = document.createElement("time");
   const dateStr = post.date || new Date().toISOString().split("T")[0];
   timeEl.setAttribute("datetime", dateStr);
-  timeEl.textContent = post.formattedDate || dateStr;
+  timeEl.textContent = BlogApi.formatDate(dateStr);
   meta.append(timeEl);
 
   const excerpt = document.createElement("p");

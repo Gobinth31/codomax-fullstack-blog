@@ -84,8 +84,11 @@ function initLoginForm() {
     clearAlert();
   });
 
-  form.addEventListener("submit", (event) => {
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = false;
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitButton.disabled) return;
     clearAlert();
 
     const emailValue = emailInput.value.trim();
@@ -114,23 +117,20 @@ function initLoginForm() {
       return;
     }
 
-    const authenticatedUser = authenticateUser(emailValue, passwordValue);
-    if (!authenticatedUser) {
-      showAlert("Invalid email or password. Please try again.", "error");
-      return;
-    }
-
-    const sessionUser = {
-      name: authenticatedUser.name || authenticatedUser.fullName || "Codomax User",
-      email: authenticatedUser.email,
-      rememberMe: Boolean(rememberCheckbox?.checked),
-      loggedInAt: new Date().toISOString(),
-    };
-
+    submitButton.disabled = true;
+    submitButton.textContent = "Logging in…";
     try {
-      localStorage.setItem("codomax_current_user", JSON.stringify(sessionUser));
-    } catch {
-      showAlert("Unable to save session in browser storage.", "error");
+      await BlogApi.request("/auth/login", {
+        email: emailValue,
+        password: passwordValue,
+        rememberMe: Boolean(rememberCheckbox?.checked),
+      });
+    } catch (error) {
+      if (error.field === "email") showFieldError(emailInput, emailError, error.message);
+      if (error.field === "password") showFieldError(passwordInput, passwordError, error.message);
+      showAlert(error.message, "error");
+      submitButton.disabled = false;
+      submitButton.textContent = "Log In";
       return;
     }
 
@@ -139,42 +139,4 @@ function initLoginForm() {
       window.location.href = "../dashboard/index.html";
     }, 500);
   });
-}
-
-function authenticateUser(email, password) {
-  const normalizedEmail = email.toLowerCase();
-  let users = [];
-
-  try {
-    const raw = localStorage.getItem("codomax_users");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        users = parsed;
-      }
-    }
-  } catch {
-    users = [];
-  }
-
-  const matchedUser = users.find(
-    (user) =>
-      user &&
-      typeof user.email === "string" &&
-      user.email.toLowerCase() === normalizedEmail &&
-      user.password === password
-  );
-
-  if (matchedUser) {
-    return matchedUser;
-  }
-
-  if (users.length === 0 && normalizedEmail === "intern@codomax.com" && password === "Codomax@2026") {
-    return {
-      name: "Codomax Intern",
-      email: "intern@codomax.com",
-    };
-  }
-
-  return null;
 }

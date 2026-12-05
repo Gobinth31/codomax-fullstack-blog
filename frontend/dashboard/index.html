@@ -24,7 +24,7 @@
     <section class="dashboard-header" aria-labelledby="dashboard-greeting">
       <div class="dashboard-greeting-block">
         <h1 id="dashboard-greeting">Welcome to Your Dashboard</h1>
-        <p id="dashboard-user-subtitle">Manage your published articles and track your writing progress.</p>
+        <p id="dashboard-user-subtitle">Browse published articles and track what the community is writing.</p>
       </div>
       <div class="dashboard-actions">
         <a href="../create-blog/index.html" class="btn-primary">+ Create New Blog</a>
@@ -35,6 +35,8 @@
     <div id="guest-banner" class="guest-banner" role="status" hidden>
       <p>You are viewing the dashboard in guest preview mode. <a href="../login/index.html">Log in here</a> to personalize your session.</p>
     </div>
+
+    <p id="session-status" role="status" hidden></p>
 
     <section class="stats-grid" aria-label="Dashboard Overview Stats">
       <article class="stat-card">
@@ -47,13 +49,13 @@
       </article>
       <article class="stat-card">
         <span class="stat-label">Account Status</span>
-        <strong id="stat-account-status" class="stat-value">Guest</strong>
+        <strong id="stat-account-status" class="stat-value">Loading…</strong>
       </article>
     </section>
 
     <section class="posts-section" aria-labelledby="my-posts-title">
       <div class="posts-toolbar">
-        <h2 id="my-posts-title">My Blog Posts</h2>
+        <h2 id="my-posts-title">Blog Posts</h2>
         <div class="toolbar-controls">
           <label class="sr-only" for="search-posts">Search posts by title</label>
           <input
@@ -69,6 +71,7 @@
         </div>
       </div>
 
+      <p id="posts-status" role="status">Loading blog posts…</p>
       <div id="posts-grid" class="posts-grid"></div>
 
       <div id="empty-state" class="empty-state" hidden>
@@ -114,6 +117,7 @@
     </nav>
   </footer>
 
+  <script src="../shared/api.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

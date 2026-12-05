@@ -112,8 +112,11 @@ function initRegisterForm() {
     clearAlert();
   });
 
-  form.addEventListener("submit", (event) => {
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = false;
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitButton.disabled) return;
     clearAlert();
 
     const fullNameValue = fullNameInput.value.trim();
@@ -131,20 +134,11 @@ function initRegisterForm() {
       showFieldError(fullNameInput, fullNameError, "");
     }
 
-    const existingUsers = getStoredUsers();
-    const normalizedEmail = emailValue.toLowerCase();
-    const isDuplicateEmail = existingUsers.some(
-      (user) => user && typeof user.email === "string" && user.email.toLowerCase() === normalizedEmail
-    );
-
     if (!emailValue) {
       showFieldError(emailInput, emailError, "Email address is required.");
       isValid = false;
     } else if (!emailRegex.test(emailValue)) {
       showFieldError(emailInput, emailError, "Please enter a valid email address.");
-      isValid = false;
-    } else if (isDuplicateEmail) {
-      showFieldError(emailInput, emailError, "An account with this email already exists.");
       isValid = false;
     } else {
       showFieldError(emailInput, emailError, "");
@@ -186,19 +180,23 @@ function initRegisterForm() {
       return;
     }
 
-    const newUser = {
-      id: `user_${Date.now()}`,
-      fullName: fullNameValue,
-      email: emailValue,
-      password: passwordValue,
-      createdAt: new Date().toISOString(),
-    };
-
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating account…";
     try {
-      existingUsers.push(newUser);
-      localStorage.setItem("codomax_users", JSON.stringify(existingUsers));
-    } catch {
-      showAlert("Unable to save your account in browser storage.", "error");
+      await BlogApi.request("/auth/register", {
+        fullName: fullNameValue,
+        email: emailValue,
+        password: passwordValue,
+        termsAccepted,
+      });
+    } catch (error) {
+      if (error.field === "fullName") showFieldError(fullNameInput, fullNameError, error.message);
+      if (error.field === "email") showFieldError(emailInput, emailError, error.message);
+      if (error.field === "password") showFieldError(passwordInput, passwordError, error.message);
+      if (error.field === "termsAccepted") showFieldError(null, termsError, error.message);
+      showAlert(error.message, "error");
+      submitButton.disabled = false;
+      submitButton.textContent = "Create Account";
       return;
     }
 
@@ -207,15 +205,4 @@ function initRegisterForm() {
       window.location.href = "../login/index.html";
     }, 1200);
   });
-}
-
-function getStoredUsers() {
-  try {
-    const raw = localStorage.getItem("codomax_users");
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
 }

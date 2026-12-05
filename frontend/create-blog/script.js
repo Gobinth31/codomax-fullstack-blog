@@ -1,10 +1,7 @@
-const BLOGS_STORAGE_KEY = "codomax_blogs";
 const DRAFT_STORAGE_KEY = "codomax_blog_draft";
-const USER_STORAGE_KEY = "codomax_current_user";
 
 document.addEventListener("DOMContentLoaded", () => {
   initActiveNav();
-  initUserSession();
   initCreateBlogForm();
 });
 
@@ -35,64 +32,6 @@ function initActiveNav() {
   });
 }
 
-function getCurrentUser() {
-  try {
-    const rawUser = localStorage.getItem(USER_STORAGE_KEY);
-    if (!rawUser) return null;
-    const parsed = JSON.parse(rawUser);
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function initUserSession() {
-  const subtitleEl = document.getElementById("create-blog-subtitle");
-  const guestBanner = document.getElementById("guest-banner");
-  const authorInput = document.getElementById("blog-author");
-  const currentUser = getCurrentUser();
-
-  if (currentUser && currentUser.email) {
-    const displayName = currentUser.name || currentUser.fullName || currentUser.email;
-    if (subtitleEl) {
-      subtitleEl.textContent = `Publishing as ${displayName} (${currentUser.email}).`;
-    }
-    if (guestBanner) guestBanner.hidden = true;
-    if (authorInput && !authorInput.value.trim()) {
-      authorInput.value = displayName;
-    }
-  } else {
-    if (guestBanner) guestBanner.hidden = false;
-  }
-}
-
-function getStoredBlogs() {
-  try {
-    const raw = localStorage.getItem(BLOGS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function formatDateLabels(dateObj = new Date()) {
-  const isoDate = dateObj.toISOString().split("T")[0];
-  const formattedDate = dateObj.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  return { isoDate, formattedDate };
-}
-
-function buildExcerpt(customExcerpt, content) {
-  if (customExcerpt) return customExcerpt;
-  const normalized = content.replace(/\s+/g, " ").trim();
-  return normalized.length > 140 ? `${normalized.slice(0, 137)}...` : normalized;
-}
-
 function initCreateBlogForm() {
   const form = document.getElementById("create-blog-form");
   const titleInput = document.getElementById("blog-title");
@@ -103,7 +42,6 @@ function initCreateBlogForm() {
 
   const titleError = document.getElementById("blog-title-error");
   const categoryError = document.getElementById("blog-category-error");
-  const authorError = document.getElementById("blog-author-error");
   const excerptError = document.getElementById("blog-excerpt-error");
   const contentError = document.getElementById("blog-content-error");
 
@@ -112,6 +50,11 @@ function initCreateBlogForm() {
   const contentStats = document.getElementById("content-stats");
   const alertBox = document.getElementById("create-blog-alert");
 
+  const publishBtn = document.getElementById("publish-btn");
+  const guestBanner = document.getElementById("guest-banner");
+  const subtitle = document.getElementById("create-blog-subtitle");
+  const originalSubtitle = subtitle.textContent;
+  const sessionStatus = document.getElementById("session-status");
   const previewBtn = document.getElementById("preview-btn");
   const clearDraftBtn = document.getElementById("clear-draft-btn");
 
@@ -128,6 +71,23 @@ function initCreateBlogForm() {
   }
 
   let lastFocusedEl = null;
+  let user = null;
+
+  function showSession(currentUser) {
+    user = currentUser;
+    authorInput.value = user?.fullName || "";
+    subtitle.textContent = user ? `Publishing as ${user.fullName} (${user.email}).` : originalSubtitle;
+    guestBanner.hidden = Boolean(user);
+    publishBtn.disabled = !user;
+  }
+
+  BlogApi.currentUser().then((currentUser) => {
+    showSession(currentUser);
+    sessionStatus.textContent = "";
+    sessionStatus.hidden = true;
+  }).catch((error) => {
+    sessionStatus.textContent = error.message;
+  });
 
   function showFieldError(input, errorEl, message) {
     if (input) input.classList.toggle("input-invalid", Boolean(message));
@@ -171,7 +131,6 @@ function initCreateBlogForm() {
       const draft = {
         title: titleInput.value,
         category: categorySelect.value,
-        author: authorInput.value,
         excerpt: excerptInput.value,
         content: contentInput.value,
       };
@@ -190,7 +149,6 @@ function initCreateBlogForm() {
 
       if (draft.title) titleInput.value = draft.title;
       if (draft.category) categorySelect.value = draft.category;
-      if (draft.author) authorInput.value = draft.author;
       if (draft.excerpt) excerptInput.value = draft.excerpt;
       if (draft.content) contentInput.value = draft.content;
     } catch {
@@ -209,7 +167,7 @@ function initCreateBlogForm() {
   function openPreviewModal() {
     if (!modalOverlay) return;
     lastFocusedEl = document.activeElement;
-    const { formattedDate } = formatDateLabels();
+    const formattedDate = BlogApi.formatDate(new Date().toISOString().slice(0, 10));
 
     if (modalCategory) {
       modalCategory.textContent = categorySelect.value || "General";
@@ -243,7 +201,6 @@ function initCreateBlogForm() {
 
   [
     { el: titleInput, err: titleError },
-    { el: authorInput, err: authorError },
     { el: excerptInput, err: excerptError },
     { el: contentInput, err: contentError },
   ].forEach(({ el, err }) => {
@@ -288,21 +245,20 @@ function initCreateBlogForm() {
       clearAlert();
       showFieldError(titleInput, titleError, "");
       showFieldError(categorySelect, categoryError, "");
-      showFieldError(authorInput, authorError, "");
       showFieldError(excerptInput, excerptError, "");
       showFieldError(contentInput, contentError, "");
-      initUserSession();
+      authorInput.value = user?.fullName || "";
       updateCounters();
     });
   }
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (publishBtn.disabled) return;
     clearAlert();
 
     const titleValue = titleInput.value.trim();
     const categoryValue = categorySelect.value.trim();
-    const authorValue = authorInput.value.trim();
     const excerptValue = excerptInput.value.trim();
     const contentValue = contentInput.value.trim();
 
@@ -323,13 +279,6 @@ function initCreateBlogForm() {
       isValid = false;
     } else {
       showFieldError(categorySelect, categoryError, "");
-    }
-
-    if (!authorValue || authorValue.length < 2) {
-      showFieldError(authorInput, authorError, "Author name must be at least 2 characters.");
-      isValid = false;
-    } else {
-      showFieldError(authorInput, authorError, "");
     }
 
     if (excerptValue.length > 200) {
@@ -358,28 +307,30 @@ function initCreateBlogForm() {
       return;
     }
 
-    const { isoDate, formattedDate } = formatDateLabels();
-    const newPost = {
-      id: `post-${Date.now()}`,
-      title: titleValue,
-      category: categoryValue,
-      author: authorValue,
-      date: isoDate,
-      formattedDate,
-      excerpt: buildExcerpt(excerptValue, contentValue),
-      content: contentValue,
-    };
-
+    publishBtn.disabled = true;
+    publishBtn.textContent = "Publishing…";
+    form.inert = true;
     try {
-      const existingBlogs = getStoredBlogs();
-      existingBlogs.unshift(newPost);
-      localStorage.setItem(BLOGS_STORAGE_KEY, JSON.stringify(existingBlogs));
-      clearDraft();
-    } catch {
-      showAlert("Unable to save your blog post in browser storage.", "error");
+      await BlogApi.request("/blogs", {
+        title: titleValue,
+        category: categoryValue,
+        excerpt: excerptValue,
+        content: contentValue,
+      });
+    } catch (error) {
+      if (error.status === 401) showSession(null);
+      if (error.field === "title") showFieldError(titleInput, titleError, error.message);
+      if (error.field === "category") showFieldError(categorySelect, categoryError, error.message);
+      if (error.field === "excerpt") showFieldError(excerptInput, excerptError, error.message);
+      if (error.field === "content") showFieldError(contentInput, contentError, error.message);
+      showAlert(error.message, "error");
+      publishBtn.disabled = !user;
+      publishBtn.textContent = "Publish Post";
+      form.inert = false;
       return;
     }
 
+    clearDraft();
     showAlert("Blog post published! Redirecting to your dashboard...", "success");
     window.setTimeout(() => {
       window.location.href = "../dashboard/index.html";
