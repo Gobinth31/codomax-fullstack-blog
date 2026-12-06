@@ -1,6 +1,6 @@
 const { randomUUID } = require("node:crypto");
 
-function createBlog({ title, category, content, excerpt }, user) {
+function createBlog({ title, category, content, excerpt }, authorId) {
   const createdAt = new Date().toISOString();
   const summary = content.replace(/\s+/g, " ");
   return {
@@ -9,10 +9,14 @@ function createBlog({ title, category, content, excerpt }, user) {
     category,
     content,
     excerpt: excerpt || (summary.length > 140 ? summary.slice(0, 137) + "..." : summary),
-    author: user.fullName,
+    authorId,
     createdAt,
-    date: createdAt.slice(0, 10),
   };
 }
 
-module.exports = { createBlog };
+function publicBlog({ id, title, category, content, excerpt, author, createdAt }) {
+  const timestamp = new Date(createdAt).toISOString();
+  return { id, title, category, content, excerpt, author, createdAt: timestamp, date: timestamp.slice(0, 10) };
+}
+
+module.exports = { createBlog, publicBlog };

@@ -2,11 +2,14 @@ const blogService = require("../services/blog.service");
 
 function createBlogController(store) {
   return {
-    list(req, res) {
-      res.json({ blogs: store.blogs });
+    async list(req, res) {
+      res.json({ blogs: await store.listBlogs() });
     },
-    create(req, res) {
-      const blog = blogService.publish(store, req.body, req.user);
+    async detail(req, res) {
+      res.json({ blog: await blogService.readBlog(store, req.params.id) });
+    },
+    async create(req, res) {
+      const blog = await blogService.publish(store, req.body, req.user);
       res.status(201).json({ blog });
     },
   };

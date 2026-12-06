@@ -3,7 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
   initSmoothScroll();
   loadBlogs();
-  initReadMoreModal();
 });
 
 function initActiveNav() {
@@ -68,12 +67,11 @@ async function loadBlogs() {
   try {
     const { blogs } = await BlogApi.request("/blogs");
     const cards = blogs.map(createBlogArticleElement);
-    postsSection.querySelectorAll("article").forEach((article) => article.remove());
     postsSection.append(...cards);
     status.textContent = blogs.length ? "" : "No blog posts have been published yet.";
     status.hidden = blogs.length > 0;
   } catch (error) {
-    status.textContent = error.message + " Showing sample posts.";
+    status.textContent = error.message;
   }
 }
 
@@ -101,143 +99,10 @@ function createBlogArticleElement(post) {
   const excerpt = document.createElement("p");
   const bodyText = post.excerpt || post.content || "";
   excerpt.textContent = bodyText.length > 160 ? `${bodyText.slice(0, 157)}...` : bodyText;
-  if (post.content) {
-    article.dataset.fullContent = post.content;
-  }
-
   const readMoreLink = document.createElement("a");
-  readMoreLink.href = "#";
+  readMoreLink.href = "../blog-details/index.html?id=" + encodeURIComponent(post.id);
   readMoreLink.textContent = "Read More";
 
   article.append(categoryBadge, title, meta, excerpt, readMoreLink);
   return article;
-}
-
-function initReadMoreModal() {
-  const postsSection = document.querySelector('section[aria-labelledby="latest-posts-title"]');
-  if (!postsSection) return;
-
-  let lastFocusedElement = null;
-
-  const modalOverlay = document.createElement("div");
-  modalOverlay.setAttribute("role", "dialog");
-  modalOverlay.setAttribute("aria-modal", "true");
-  modalOverlay.setAttribute("aria-labelledby", "blog-modal-title");
-  modalOverlay.hidden = true;
-  Object.assign(modalOverlay.style, {
-    position: "fixed",
-    inset: "0",
-    backgroundColor: "rgba(15, 23, 42, 0.6)",
-    display: "none",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "1.25rem",
-    zIndex: "1000",
-  });
-
-  const modalCard = document.createElement("div");
-  Object.assign(modalCard.style, {
-    backgroundColor: "#ffffff",
-    color: "#0f172a",
-    maxWidth: "640px",
-    width: "100%",
-    borderRadius: "1rem",
-    padding: "2rem",
-    boxShadow: "0 20px 40px rgba(15, 23, 42, 0.2)",
-    maxHeight: "85vh",
-    overflowY: "auto",
-  });
-
-  const modalCategory = document.createElement("span");
-  Object.assign(modalCategory.style, {
-    display: "inline-block",
-    backgroundColor: "#e0e7ff",
-    color: "#4f46e5",
-    fontSize: "0.75rem",
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    padding: "0.25rem 0.75rem",
-    borderRadius: "9999px",
-    marginBottom: "0.75rem",
-  });
-
-  const modalTitle = document.createElement("h2");
-  modalTitle.id = "blog-modal-title";
-  Object.assign(modalTitle.style, {
-    margin: "0 0 0.5rem",
-    fontSize: "1.5rem",
-    lineHeight: "1.3",
-  });
-
-  const modalMeta = document.createElement("p");
-  Object.assign(modalMeta.style, {
-    margin: "0 0 1.25rem",
-    fontSize: "0.875rem",
-    color: "#475569",
-  });
-
-  const modalBody = document.createElement("p");
-  Object.assign(modalBody.style, {
-    margin: "0 0 1.5rem",
-    lineHeight: "1.7",
-    color: "#334155",
-  });
-
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.textContent = "Close";
-  Object.assign(closeBtn.style, {
-    padding: "0.6rem 1.25rem",
-    backgroundColor: "#4f46e5",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: "0.5rem",
-    fontWeight: "600",
-    cursor: "pointer",
-  });
-
-  modalCard.append(modalCategory, modalTitle, modalMeta, modalBody, closeBtn);
-  modalOverlay.appendChild(modalCard);
-  document.body.appendChild(modalOverlay);
-
-  function closeModal() {
-    modalOverlay.hidden = true;
-    modalOverlay.style.display = "none";
-    if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-      lastFocusedElement.focus();
-    }
-  }
-
-  closeBtn.addEventListener("click", closeModal);
-  modalOverlay.addEventListener("click", (event) => {
-    if (event.target === modalOverlay) closeModal();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modalOverlay.hidden) {
-      closeModal();
-    }
-  });
-
-  postsSection.addEventListener("click", (event) => {
-    const readMoreLink = event.target.closest("article > a");
-    if (!readMoreLink) return;
-
-    event.preventDefault();
-    const article = readMoreLink.closest("article");
-    if (!article) return;
-
-    lastFocusedElement = readMoreLink;
-    modalCategory.textContent = article.querySelector(":scope > span:first-child")?.textContent || "Article";
-    modalTitle.textContent = article.querySelector("h3")?.textContent || "Blog Post";
-    modalMeta.textContent = article.querySelector("p:first-of-type")?.textContent || "";
-    modalBody.textContent =
-      article.dataset.fullContent ||
-      article.querySelector("p:last-of-type")?.textContent ||
-      "";
-
-    modalOverlay.hidden = false;
-    modalOverlay.style.display = "flex";
-    closeBtn.focus();
-  });
 }

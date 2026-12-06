@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Blog Details</title>
+  <link rel="stylesheet" href="../home/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="details">
+    <a class="back-link" href="../home/index.html">← Back to all posts</a>
+    <p id="post-status" role="status">Loading blog post…</p>
+    <article id="post" aria-labelledby="post-title" hidden>
+      <p id="post-category" class="post-category"></p>
+      <h1 id="post-title"></h1>
+      <p class="post-meta">By <span id="post-author"></span> &middot; <time id="post-date"></time></p>
+      <p id="post-content"></p>
+    </article>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+  <script src="../shared/api.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

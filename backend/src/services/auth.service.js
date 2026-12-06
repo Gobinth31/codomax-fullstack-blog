@@ -10,7 +10,7 @@ const fallbackHash = hashPassword(require("node:crypto").randomBytes(32).toStrin
 
 function normalizeEmail(value) {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
-  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+  if (email.length > 254 || email.includes("\0") || !EMAIL_PATTERN.test(email)) {
     throw new ApiError(400, "Enter a valid email address.", "email");
   }
   return email;
@@ -18,7 +18,7 @@ function normalizeEmail(value) {
 
 async function register(store, { fullName, email, password, termsAccepted }) {
   fullName = typeof fullName === "string" ? fullName.trim() : "";
-  if (fullName.length < 2 || fullName.length > 100) {
+  if (fullName.length < 2 || fullName.length > 100 || fullName.includes("\0")) {
     throw new ApiError(400, "Full name must be 2 to 100 characters.", "fullName");
   }
   email = normalizeEmail(email);
@@ -29,17 +29,14 @@ async function register(store, { fullName, email, password, termsAccepted }) {
     throw new ApiError(400, "You must agree to the Terms & Conditions.", "termsAccepted");
   }
 
-  if (store.usersByEmail.has(email)) {
+  if (await store.findUserByEmail(email)) {
     throw new ApiError(409, "An account with this email already exists.", "email");
   }
   const passwordHash = await hashPassword(password);
-  // Recheck after hashing in case a concurrent request registered this email.
-  if (store.usersByEmail.has(email)) {
+  const user = await store.insertUser(createUser({ fullName, email, passwordHash }));
+  if (!user) {
     throw new ApiError(409, "An account with this email already exists.", "email");
   }
-  const user = createUser({ fullName, email, passwordHash });
-  store.usersByEmail.set(email, user);
-  store.usersById.set(user.id, user);
   return publicUser(user);
 }
 
@@ -52,7 +49,7 @@ async function login(store, { email, password, rememberMe }) {
     throw new ApiError(400, "Remember me must be a boolean.", "rememberMe");
   }
 
-  const user = store.usersByEmail.get(email);
+  const user = await store.findUserByEmail(email);
   const valid = await comparePassword(password, user?.passwordHash ?? await fallbackHash);
   if (!user || !valid) {
     throw new ApiError(401, "Invalid email or password.");

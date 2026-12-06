@@ -6,6 +6,7 @@ function createBlogRouter(store) {
   const router = Router();
   const blog = createBlogController(store);
   router.get("/", blog.list);
+  router.get("/:id", blog.detail);
   router.post("/", requireUser(store), blog.create);
   return router;
 }

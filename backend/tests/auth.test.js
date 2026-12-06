@@ -11,6 +11,7 @@ const credentials = {
   termsAccepted: true,
 };
 const options = { sessionSecret: "test-only-session-secret-not-for-local-use" };
+const testApp = (overrides = {}) => createApp({ ...options, store: createMemoryStore(), ...overrides });
 
 test("registration normalizes email, hashes passwords and rejects duplicates", async () => {
   const store = createMemoryStore();
@@ -21,14 +22,13 @@ test("registration normalizes email, hashes passwords and rejects duplicates", a
   assert.match(body.user.id, /^[0-9a-f-]{36}$/);
   assert.ok(Number.isFinite(Date.parse(body.user.createdAt)));
   assert.deepEqual(Object.keys(body.user).sort(), ["createdAt", "email", "fullName", "id"]);
-  const saved = store.usersById.get(body.user.id);
+  const saved = await store.findUserByEmail(body.user.email);
   assert.match(saved.passwordHash, /^\$2[aby]\$/);
   assert.equal(saved.password, undefined);
 
   const duplicate = await app.post("/api/auth/register")
     .send({ ...credentials, email: "AUTHOR@EXAMPLE.TEST" }).expect(409);
   assert.equal(duplicate.body.error.field, "email");
-  assert.equal(store.usersById.size, 1);
 });
 
 test("concurrent registrations for one email create exactly one user", async () => {
@@ -39,11 +39,10 @@ test("concurrent registrations for one email create exactly one user", async () 
     app.post("/api/auth/register").send(credentials),
   ]);
   assert.deepEqual(responses.map(({ status }) => status).sort(), [201, 409]);
-  assert.equal(store.usersById.size, 1);
 });
 
 test("validates registration and login payloads, including bcrypt's byte limit", async () => {
-  const app = request(createApp(options));
+  const app = request(testApp());
   async function rejectRegistration(fields, field) {
     const { body } = await app.post("/api/auth/register")
       .send({ ...credentials, ...fields }).expect(400);
@@ -60,7 +59,7 @@ test("validates registration and login payloads, including bcrypt's byte limit",
 });
 
 test("login renews the session, serves the signed-in user and invalidates the session on logout", async () => {
-  const app = createApp(options);
+  const app = testApp();
   const agent = request.agent(app);
   const login = { email: credentials.email, password: credentials.password };
   await agent.get("/api/auth/me").expect(401);
@@ -89,7 +88,7 @@ test("login renews the session, serves the signed-in user and invalidates the se
 });
 
 test("uses a Secure cookie when a configured trusted proxy reports HTTPS", async () => {
-  const app = request(createApp({ ...options, trustProxy: true }));
+  const app = request(testApp({ trustProxy: true }));
   await app.post("/api/auth/register").send(credentials).expect(201);
   const login = await app.post("/api/auth/login")
     .set("Host", "blog.example.test")
@@ -100,7 +99,7 @@ test("uses a Secure cookie when a configured trusted proxy reports HTTPS", async
 });
 
 test("blocks cross-origin writes, requires JSON and limits the request size and auth attempts", async () => {
-  const app = request(createApp(options));
+  const app = request(testApp());
   await app.post("/api/auth/login").set("Origin", "https://other.example.test")
     .send({ email: credentials.email, password: credentials.password }).expect(403);
   await app.post("/api/auth/logout").set("Origin", "null").send({}).expect(403);

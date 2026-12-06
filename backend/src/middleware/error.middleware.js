@@ -13,6 +13,9 @@ function handleError(error, req, res, next) {
   let message = "An unexpected server error occurred.";
   if (error instanceof ApiError) {
     ({ status, message } = error);
+  } else if (error instanceof URIError && error.status === 400) {
+    status = 400;
+    message = "Invalid URL encoding.";
   } else if (error.type === "entity.parse.failed") {
     status = 400;
     message = "Request body must be valid JSON.";

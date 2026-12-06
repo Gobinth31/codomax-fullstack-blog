@@ -13,7 +13,7 @@ const article = {
 };
 
 test("requires a session to publish, validates the article and uses the session author", async () => {
-  const app = createApp({ ...options, store: createMemoryStore({ seedBlogs: false }) });
+  const app = createApp({ ...options, store: createMemoryStore() });
   const agent = request.agent(app);
   await request(app).get("/api/blogs").expect(200, { blogs: [] });
   await request(app).post("/api/blogs").send(article).expect(401);
@@ -41,19 +41,24 @@ test("requires a session to publish, validates the article and uses the session 
   assert.equal(body.blog.email, undefined);
   await request(app).get("/api/blogs").expect(200, { blogs: [body.blog] });
 
-  const fresh = request(createApp({ ...options, store: createMemoryStore({ seedBlogs: false }) }));
+  await request(app).get(`/api/blogs/${body.blog.id}`).expect(200, body);
+  await request(app).get("/api/blogs/5d478d12-1503-44ee-a2e5-eb65dbc8a00b").expect(404);
+  await request(app).get("/api/blogs/invalid-id").expect(400);
+  await request(app).get("/api/blogs/%E0").expect(400);
+
+  const fresh = request(createApp({ ...options, store: createMemoryStore() }));
   await fresh.get("/api/blogs").expect(200, { blogs: [] });
   await agent.post("/api/auth/logout").send({}).expect(200);
   await agent.post("/api/blogs").send(article).expect(401);
 });
 
 test("serves the entry page, all frontend assets, the health API and nothing from the repository root", async () => {
-  const app = request(createApp(options));
+  const app = request(createApp({ ...options, store: createMemoryStore() }));
   await app.get("/api/health").expect(200, { status: "ok" }).expect("Cache-Control", "no-store");
   const root = await app.get("/").expect(200).expect("Content-Security-Policy", /script-src 'self'/);
   assert.match(root.text, /http-equiv="refresh" content="0; url=\.\/home\/index\.html"/);
   assert.match(root.text, /href="\.\/home\/index\.html"/);
-  for (const page of ["home", "login", "register", "dashboard", "create-blog"]) {
+  for (const page of ["home", "login", "register", "dashboard", "create-blog", "blog-details"]) {
     const html = await app.get(`/${page}/index.html`).expect(200).expect("Content-Type", /html/);
     assert.match(html.text, /href="style\.css"/);
     assert.match(html.text, /src="\.\.\/shared\/api\.js" defer/);

@@ -5,7 +5,7 @@ function createUser({ fullName, email, passwordHash }) {
 }
 
 function publicUser({ id, fullName, email, createdAt }) {
-  return { id, fullName, email, createdAt };
+  return { id, fullName, email, createdAt: new Date(createdAt).toISOString() };
 }
 
 module.exports = { createUser, publicUser };

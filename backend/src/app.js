@@ -2,7 +2,6 @@ const path = require("node:path");
 const express = require("express");
 const session = require("express-session");
 const helmet = require("helmet");
-const { createMemoryStore } = require("./store/memory.store");
 const { SESSION_COOKIE } = require("./controllers/auth.controller");
 const { createAuthRouter } = require("./routes/auth.routes");
 const { createBlogRouter } = require("./routes/blog.routes");
@@ -31,10 +30,12 @@ function requireSameOriginJson(req, res, next) {
   next();
 }
 
-function createApp({ sessionSecret, store = createMemoryStore(), trustProxy = false } = {}) {
+function createApp({ sessionSecret, store, trustProxy = false } = {}) {
   if (typeof sessionSecret !== "string" || Buffer.byteLength(sessionSecret) < 32) {
     throw new Error("Set SESSION_SECRET to a unique value of at least 32 bytes.");
   }
+
+  if (!store) throw new Error("An application store is required.");
 
   const app = express();
   if (trustProxy) app.set("trust proxy", 1);
@@ -56,7 +57,10 @@ function createApp({ sessionSecret, store = createMemoryStore(), trustProxy = fa
     next();
   });
 
-  app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+  app.get("/api/health", async (req, res) => {
+    await store.checkHealth();
+    res.json({ status: "ok" });
+  });
   app.use("/api", session({
     name: SESSION_COOKIE,
     secret: sessionSecret,
