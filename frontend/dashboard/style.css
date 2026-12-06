@@ -372,6 +372,7 @@ header nav ul a[aria-current="page"] {
 
 .post-card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
@@ -383,6 +384,11 @@ header nav ul a[aria-current="page"] {
 .btn-view {
   padding: 0.45rem 0.9rem;
   font-size: 0.85rem;
+}
+
+.post-card-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 /* Empty State */

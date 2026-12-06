@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Edit Blog</title>
+  <link rel="stylesheet" href="../create-blog/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Edit Blog Post</h1>
+    <section class="editor-card" aria-label="Blog Post Editor">
+      <p id="edit-status" role="status">Loading blog post…</p>
+      <a id="edit-login" href="../login/index.html" hidden>Log in</a>
+      <form id="edit-form" method="post" hidden>
+        <fieldset id="edit-fields" disabled>
+          <div class="form-group">
+            <label for="blog-title">Post Title</label>
+            <input type="text" id="blog-title" name="title" minlength="5" maxlength="120" required>
+          </div>
+          <div class="form-group">
+            <label for="blog-category">Category</label>
+            <select id="blog-category" name="category" required>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Full Stack">Full Stack</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Database">Database</option>
+              <option value="AI &amp; ML">AI &amp; ML</option>
+              <option value="Career">Career</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="blog-excerpt">Short Excerpt (Optional)</label>
+            <input type="text" id="blog-excerpt" name="excerpt" maxlength="200">
+          </div>
+          <div class="form-group">
+            <label for="blog-content">Article Content</label>
+            <textarea id="blog-content" name="content" rows="12" minlength="50" maxlength="12000" required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="save-post">Save Changes</button>
+          </div>
+        </fieldset>
+      </form>
+      <a class="btn-secondary" id="cancel-edit" href="../dashboard/index.html">Cancel</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="../shared/api.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

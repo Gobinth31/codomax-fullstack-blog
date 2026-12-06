@@ -66,10 +66,26 @@ async function loadBlogs() {
   status.hidden = false;
   try {
     const { blogs } = await BlogApi.request("/blogs");
-    const cards = blogs.map(createBlogArticleElement);
-    postsSection.append(...cards);
-    status.textContent = blogs.length ? "" : "No blog posts have been published yet.";
-    status.hidden = blogs.length > 0;
+    if (!blogs.length) {
+      status.textContent = "No blog posts have been published yet.";
+      return;
+    }
+    const search = document.getElementById("search-posts");
+    const category = document.getElementById("filter-category");
+    BlogApi.populateCategories(category, blogs);
+    document.getElementById("post-filters").hidden = false;
+
+    function render() {
+      postsSection.querySelectorAll("article").forEach((article) => article.remove());
+      const results = BlogApi.filterBlogs(blogs, search.value, category.value);
+      for (const blog of results) postsSection.appendChild(createBlogArticleElement(blog));
+      status.textContent = results.length ? "" : "No blog posts match your filters.";
+      status.hidden = results.length > 0;
+    }
+
+    search.addEventListener("input", render);
+    category.addEventListener("change", render);
+    render();
   } catch (error) {
     status.textContent = error.message;
   }
@@ -100,7 +116,7 @@ function createBlogArticleElement(post) {
   const bodyText = post.excerpt || post.content || "";
   excerpt.textContent = bodyText.length > 160 ? `${bodyText.slice(0, 157)}...` : bodyText;
   const readMoreLink = document.createElement("a");
-  readMoreLink.href = "../blog-details/index.html?id=" + encodeURIComponent(post.id);
+  readMoreLink.href = BlogApi.postPage("blog-details", post.id);
   readMoreLink.textContent = "Read More";
 
   article.append(categoryBadge, title, meta, excerpt, readMoreLink);

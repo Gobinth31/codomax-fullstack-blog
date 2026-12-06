@@ -100,25 +100,37 @@ async function initDashboardPosts() {
   }
   let lastFocusedEl = null;
 
-  function populateCategoryOptions() {
-    if (!categorySelect) return;
-    const previousValue = categorySelect.value || "all";
-    const categories = Array.from(
-      new Set(allPosts.map((post) => (post.category || "General").trim()).filter(Boolean))
-    ).sort();
+  const pendingDeletions = new Set();
 
-    categorySelect.replaceChildren(new Option("All Categories", "all"));
-    categories.forEach((category) => {
-      const option = document.createElement("option");
-      option.value = category;
-      option.textContent = category;
-      categorySelect.appendChild(option);
-    });
-
-    if (categories.includes(previousValue)) {
-      categorySelect.value = previousValue;
-    } else {
-      categorySelect.value = "all";
+  async function confirmDeletion(post, button) {
+    if (pendingDeletions.has(post.id) || !window.confirm(`Delete “${post.title}”? This cannot be undone.`)) return;
+    pendingDeletions.add(post.id);
+    button.disabled = true;
+    status.textContent = "Deleting blog post…";
+    status.hidden = false;
+    try {
+      await BlogApi.request(BlogApi.postPath(post.id), undefined, "DELETE");
+      allPosts = allPosts.filter(({ id }) => id !== post.id);
+      BlogApi.populateCategories(categorySelect, allPosts);
+      updateStats();
+      status.textContent = "Blog post deleted.";
+      renderPosts();
+      searchInput.focus();
+    } catch (error) {
+      status.textContent = error.message;
+      if (error.status === 401) allPosts.forEach((item) => { item.canEdit = false; });
+      if (error.status === 404) post.canEdit = false;
+    } finally {
+      pendingDeletions.delete(post.id);
+      if (allPosts.includes(post)) {
+        if (post.canEdit) {
+          const current = document.getElementById(button.id);
+          if (current) current.disabled = false;
+        } else {
+          renderPosts();
+          searchInput.focus();
+        }
+      }
     }
   }
 
@@ -160,16 +172,7 @@ async function initDashboardPosts() {
   }
 
   function renderPosts() {
-    const query = (searchInput?.value || "").trim().toLowerCase();
-    const selectedCategory = categorySelect?.value || "all";
-
-    const filteredPosts = allPosts.filter((post) => {
-      if (!post || typeof post !== "object") return false;
-      const titleMatch = (post.title || "").toLowerCase().includes(query);
-      const categoryMatch =
-        selectedCategory === "all" || (post.category || "General") === selectedCategory;
-      return titleMatch && categoryMatch;
-    });
+    const filteredPosts = BlogApi.filterBlogs(allPosts, searchInput.value, categorySelect.value);
 
     postsGrid.replaceChildren();
 
@@ -211,6 +214,21 @@ async function initDashboardPosts() {
       viewBtn.addEventListener("click", () => openModal(post, viewBtn));
 
       actions.append(viewBtn);
+      if (post.canEdit) {
+        const editLink = document.createElement("a");
+        editLink.className = "btn-secondary btn-view";
+        editLink.href = BlogApi.postPage("edit-blog", post.id);
+        editLink.textContent = "Edit";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.id = "delete-" + post.id;
+        deleteButton.className = "btn-danger";
+        deleteButton.textContent = "Delete";
+        deleteButton.disabled = pendingDeletions.has(post.id);
+        deleteButton.addEventListener("click", () => confirmDeletion(post, deleteButton));
+        actions.append(editLink, deleteButton);
+      }
       card.append(badge, title, meta, excerpt, actions);
       postsGrid.appendChild(card);
     });
@@ -239,7 +257,7 @@ async function initDashboardPosts() {
     }
   });
 
-  populateCategoryOptions();
+  BlogApi.populateCategories(categorySelect, allPosts);
   updateStats();
   renderPosts();
 }

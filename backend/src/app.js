@@ -24,6 +24,12 @@ function requireSameOriginJson(req, res, next) {
       (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
     return next(new ApiError(403, "Cross-origin requests are not allowed."));
   }
+  if (req.method === "DELETE") {
+    if (req.get("Transfer-Encoding") || Number(req.get("Content-Length") || 0) !== 0) {
+      return next(new ApiError(400, "Send DELETE requests without a body."));
+    }
+    return next();
+  }
   if (!req.is("application/json")) {
     return next(new ApiError(415, "Send an application/json request body."));
   }
@@ -51,7 +57,7 @@ function createApp({ sessionSecret, store, trustProxy = false } = {}) {
   });
   app.use("/api", requireSameOriginJson, express.json({ limit: "96kb" }));
   app.use("/api", (req, res, next) => {
-    if (!READ_METHODS.has(req.method) && (!req.body || Array.isArray(req.body))) {
+    if (!READ_METHODS.has(req.method) && req.method !== "DELETE" && (!req.body || Array.isArray(req.body))) {
       return next(new ApiError(400, "Send a JSON object."));
     }
     next();

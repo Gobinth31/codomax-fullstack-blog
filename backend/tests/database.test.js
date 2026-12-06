@@ -11,7 +11,8 @@ const { createPostgresStore } = require("../src/store/postgres.store");
 
 const sessionSecret = "test-only-session-secret-not-for-local-use";
 const adminUrl = process.env.TEST_DATABASE_ADMIN_URL;
-const migration = readFileSync(path.join(__dirname, "../database/001_initial_schema.sql"), "utf8");
+const migrations = ["001_initial_schema.sql", "002_blog_crud.sql"]
+  .map((name) => readFileSync(path.join(__dirname, "../database", name), "utf8"));
 
 test("uses certificate verification and rejects TLS overrides in the URL", () => {
   const hosted = "postgresql://example:password@db.example.test:5432/postgres";
@@ -59,8 +60,7 @@ test("PostgreSQL migration, permissions, signup races and durable blogs", {
     CREATE ROLE authenticated;
     CREATE ROLE service_role;
   `);
-  await admin.query(migration);
-  await admin.query(migration);
+  await admin.query(migrations[0]);
 
   const runtimeUrl = new URL(url);
   runtimeUrl.username = "codomax_blog_app";
@@ -72,6 +72,9 @@ test("PostgreSQL migration, permissions, signup races and durable blogs", {
   });
   const app = createApp({ sessionSecret, store: createPostgresStore(runtime) });
   const agent = request.agent(app);
+  await agent.get("/api/health").expect(503);
+  await admin.query(migrations[1]);
+  await admin.query(migrations[1]);
   await agent.get("/api/health").expect(200);
   await agent.get("/api/blogs").expect(200, { blogs: [] });
 
@@ -116,12 +119,33 @@ test("PostgreSQL migration, permissions, signup races and durable blogs", {
     const { rows: [permissions] } = await admin.query(`
       SELECT has_schema_privilege($1, 'codomax_blog', 'USAGE') AS can_use,
         has_table_privilege($1, 'codomax_blog.users', 'SELECT') AS can_read_users,
-        has_table_privilege($1, 'codomax_blog.blogs', 'INSERT') AS can_write_blogs
+        has_table_privilege($1, 'codomax_blog.blogs', 'INSERT') AS can_write_blogs,
+        has_any_column_privilege($1, 'codomax_blog.blogs', 'UPDATE') AS can_update_blogs,
+        has_table_privilege($1, 'codomax_blog.blogs', 'DELETE') AS can_delete_blogs
     `, [role]);
-    assert.deepEqual(permissions, { can_use: false, can_read_users: false, can_write_blogs: false });
+    assert.deepEqual(permissions, { can_use: false, can_read_users: false, can_write_blogs: false, can_update_blogs: false, can_delete_blogs: false });
   }
-  await assert.rejects(runtime.query("UPDATE codomax_blog.blogs SET title = 'Denied'"), { code: "42501" });
+  for (const column of ["author_id", "id", "created_at"]) {
+    await assert.rejects(runtime.query(`UPDATE codomax_blog.blogs SET ${column} = ${column}`), { code: "42501" });
+  }
+  await assert.rejects(runtime.query("UPDATE codomax_blog.users SET full_name = full_name"), { code: "42501" });
   await assert.rejects(runtime.query("DELETE FROM codomax_blog.users"), { code: "42501" });
+
+  const postUrl = `/api/blogs/${body.blog.id}`;
+  const visitor = request.agent(app);
+  const otherUser = { ...user, email: "other@example.test" };
+  await visitor.post("/api/auth/register").send(otherUser).expect(201);
+  await visitor.post("/api/auth/login").send({ email: otherUser.email, password: otherUser.password }).expect(200);
+  await visitor.get(postUrl).expect(200, { blog: { ...body.blog, canEdit: false } });
+  await visitor.patch(postUrl).send({ title: "Visitor edit" }).expect(404);
+  await visitor.delete(postUrl).expect(404);
+  await agent.patch(postUrl).send({ author_id: createdUser.id }).expect(400);
+  const updated = await agent.patch(postUrl).send({ category: "Database", excerpt: "A new persistent excerpt" }).expect(200);
+  assert.equal(updated.body.blog.createdAt, body.blog.createdAt);
+  assert.equal(updated.body.blog.author, user.fullName);
+  assert.equal(updated.body.blog.title, body.blog.title);
+  const { rows: [updatedRow] } = await admin.query("SELECT author_id FROM codomax_blog.blogs WHERE id = $1", [body.blog.id]);
+  assert.equal(updatedRow.author_id, createdUser.id);
 
   await runtime.end();
   await agent.get("/api/health").expect(503);
@@ -130,7 +154,14 @@ test("PostgreSQL migration, permissions, signup races and durable blogs", {
   const nextApp = request.agent(createApp({ sessionSecret, store: createPostgresStore(nextPool) }));
   await nextApp.get("/api/auth/me").expect(401);
   await nextApp.post("/api/auth/login").send({ email: user.email, password: user.password }).expect(200, { user: createdUser });
-  await nextApp.get("/api/blogs").expect(200, { blogs: [body.blog] });
-  await nextApp.get(`/api/blogs/${body.blog.id}`).expect(200, body);
+  const owned = { ...updated.body.blog, canEdit: true };
+  await nextApp.get("/api/blogs").query({ search: "PERSISTENT excerpt", category: "Database" }).expect(200, { blogs: [owned] });
+  await nextApp.get("/api/blogs").query({ search: "persistent excerpt", category: "Backend" }).expect(200, { blogs: [] });
+  await nextApp.get(postUrl).expect(200, { blog: owned });
   await nextApp.get("/api/blogs/5d478d12-1503-44ee-a2e5-eb65dbc8a00b").expect(404);
+  await nextApp.delete(postUrl).expect(204);
+  await nextApp.delete(postUrl).expect(404);
+  await nextApp.get(postUrl).expect(404);
+  const { rows: [remaining] } = await admin.query("SELECT count(*)::int AS count FROM codomax_blog.blogs");
+  assert.equal(remaining.count, 0);
 });

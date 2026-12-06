@@ -1,16 +1,19 @@
 const BlogApi = (() => {
-  async function request(path, body) {
+  async function request(path, body, method = body === undefined ? "GET" : "POST") {
     let response;
     try {
-      response = await fetch("/api" + path, body === undefined ? {} : {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+      response = await fetch("/api" + path, {
+        method,
+        ...(body !== undefined && {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
       });
     } catch {
       throw new Error("Could not reach the blog server. Please try again.");
     }
 
+    if (response.status === 204) return;
     const result = await response.json().catch(() => null);
     if (!response.ok) {
       const error = new Error(result?.error?.message || "The blog server could not complete the request.");
@@ -38,5 +41,27 @@ const BlogApi = (() => {
     });
   }
 
-  return { request, currentUser, formatDate };
+  function postPath(id) {
+    return "/blogs/" + encodeURIComponent(id);
+  }
+
+  function postPage(page, id) {
+    return "../" + page + "/index.html?id=" + encodeURIComponent(id);
+  }
+
+  function filterBlogs(blogs, search, category) {
+    const query = search.trim().toLowerCase();
+    return blogs.filter((blog) => (category === "all" || blog.category === category) &&
+      (blog.title.toLowerCase().includes(query) || blog.excerpt.toLowerCase().includes(query)));
+  }
+
+  function populateCategories(select, blogs) {
+    const previous = select.value;
+    const categories = [...new Set(blogs.map((blog) => blog.category))].sort();
+    select.replaceChildren(new Option("All Categories", "all"));
+    for (const category of categories) select.add(new Option(category, category));
+    select.value = categories.includes(previous) ? previous : "all";
+  }
+
+  return { request, currentUser, formatDate, postPath, postPage, filterBlogs, populateCategories };
 })();

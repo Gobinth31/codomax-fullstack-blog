@@ -1,0 +1,23 @@
+#edit-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#edit-status {
+  margin: 0 0 var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+#edit-login {
+  margin-right: var(--space-md);
+}
+
+#cancel-edit {
+  margin-top: var(--space-md);
+}
+
+#save-post:disabled {
+  cursor: wait;
+}

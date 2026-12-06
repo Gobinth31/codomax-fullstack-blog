@@ -7,7 +7,10 @@ function createBlogRouter(store) {
   const blog = createBlogController(store);
   router.get("/", blog.list);
   router.get("/:id", blog.detail);
-  router.post("/", requireUser(store), blog.create);
+  const authenticate = requireUser(store);
+  router.post("/", authenticate, blog.create);
+  router.patch("/:id", authenticate, blog.update);
+  router.delete("/:id", authenticate, blog.remove);
   return router;
 }
 

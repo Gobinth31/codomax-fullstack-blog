@@ -14,9 +14,12 @@ function createBlog({ title, category, content, excerpt }, authorId) {
   };
 }
 
-function publicBlog({ id, title, category, content, excerpt, author, createdAt }) {
+function publicBlog({ id, title, category, content, excerpt, author, createdAt, canEdit }) {
   const timestamp = new Date(createdAt).toISOString();
-  return { id, title, category, content, excerpt, author, createdAt: timestamp, date: timestamp.slice(0, 10) };
+  return {
+    id, title, category, content, excerpt, author, createdAt: timestamp, date: timestamp.slice(0, 10),
+    ...(typeof canEdit === "boolean" && { canEdit }),
+  };
 }
 
 module.exports = { createBlog, publicBlog };

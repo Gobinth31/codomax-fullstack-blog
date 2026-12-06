@@ -29,6 +29,14 @@
 
     <section aria-labelledby="latest-posts-title">
       <h2 id="latest-posts-title">Latest Blog Posts</h2>
+      <div class="post-filters" id="post-filters" hidden>
+        <label>Search titles and excerpts
+          <input type="search" id="search-posts" maxlength="100" placeholder="Search posts">
+        </label>
+        <label>Category
+          <select id="filter-category"><option value="all">All Categories</option></select>
+        </label>
+      </div>
       <p id="posts-status" role="status">Loading blog posts…</p>
     </section>
   </main>

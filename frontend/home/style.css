@@ -292,3 +292,31 @@ footer nav a:hover {
     align-items: flex-start;
   }
 }
+
+.post-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.post-filters[hidden] {
+  display: none;
+}
+
+.post-filters label {
+  display: grid;
+  gap: var(--space-xs);
+  font-weight: 600;
+}
+
+.post-filters input,
+.post-filters select {
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
