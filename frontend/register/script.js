@@ -200,9 +200,9 @@ function initRegisterForm() {
       return;
     }
 
-    showAlert("Account created successfully! Redirecting to login...", "success");
-    window.setTimeout(() => {
-      window.location.href = "../login/index.html";
-    }, 1200);
+    form.reset();
+    showAlert("Check your email for the confirmation link, then log in.", "success");
+    submitButton.disabled = false;
+    submitButton.textContent = "Create Account";
   });
 }

@@ -38,10 +38,11 @@ function requireBlog(blog) {
   return blog;
 }
 
-function listBlogs(store, { search = "", category }, viewerId) {
+function listBlogs(store, { search = "", category }, viewerId, ownerId) {
   const query = validateText(search, "search", "Search", 0, 100);
   return store.listBlogs({
     search: query,
+    ownerId,
     category: category === undefined ? null : validateCategory(category),
   }, viewerId);
 }

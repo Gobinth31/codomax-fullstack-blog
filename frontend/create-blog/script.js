@@ -311,7 +311,7 @@ function initCreateBlogForm() {
     publishBtn.textContent = "Publishing…";
     form.inert = true;
     try {
-      await BlogApi.request("/blogs", {
+      await BlogAuth.request("/blogs", {
         title: titleValue,
         category: categoryValue,
         excerpt: excerptValue,

@@ -1,0 +1,28 @@
+{
+  "name": "codomax-fullstack-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend/src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env backend/src/server.js",
+    "build": "node build-static.js",
+    "test": "node --test backend/tests/*.test.js",
+    "prestart": "npm run build",
+    "predev": "npm run build",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "cookie": "^2.0.2",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "supertest": "^7.3.2"
+  }
+}

@@ -84,6 +84,10 @@ function initLoginForm() {
     clearAlert();
   });
 
+  const confirmation = new URLSearchParams(window.location.search).get("confirmed");
+  if (confirmation === "1") showAlert("Email confirmed. Log in to continue.", "success");
+  if (confirmation === "0") showAlert("This email confirmation link is invalid or expired.", "error");
+
   const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = false;
   form.addEventListener("submit", async (event) => {

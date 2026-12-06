@@ -31,7 +31,6 @@ function initActiveNav() {
 async function initUserSession() {
   const greeting = document.getElementById("dashboard-greeting");
   const subtitle = document.getElementById("dashboard-user-subtitle");
-  const guestBanner = document.getElementById("guest-banner");
   const accountStatus = document.getElementById("stat-account-status");
   const logoutButton = document.getElementById("logout-btn");
   const status = document.getElementById("session-status");
@@ -47,8 +46,7 @@ async function initUserSession() {
   }
 
   if (!user) {
-    guestBanner.hidden = false;
-    accountStatus.textContent = "Guest";
+    BlogAuth.goToLogin();
     return;
   }
 
@@ -61,8 +59,7 @@ async function initUserSession() {
     status.textContent = "Logging out…";
     status.hidden = false;
     try {
-      await BlogApi.request("/auth/logout", {});
-      window.location.href = "../login/index.html";
+      await BlogAuth.logout();
     } catch (error) {
       status.textContent = error.message;
       logoutButton.disabled = false;
@@ -91,7 +88,7 @@ async function initDashboardPosts() {
   const status = document.getElementById("posts-status");
   let allPosts;
   try {
-    ({ blogs: allPosts } = await BlogApi.request("/blogs"));
+    ({ blogs: allPosts } = await BlogAuth.request("/profile/blogs"));
     status.textContent = "";
     status.hidden = true;
   } catch (error) {
@@ -109,7 +106,7 @@ async function initDashboardPosts() {
     status.textContent = "Deleting blog post…";
     status.hidden = false;
     try {
-      await BlogApi.request(BlogApi.postPath(post.id), undefined, "DELETE");
+      await BlogAuth.request(BlogApi.postPath(post.id), undefined, "DELETE");
       allPosts = allPosts.filter(({ id }) => id !== post.id);
       BlogApi.populateCategories(categorySelect, allPosts);
       updateStats();

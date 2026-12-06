@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     fields.disabled = true;
     showStatus("Saving changes…");
     try {
-      await BlogApi.request(BlogApi.postPath(blog.id), changes, "PATCH");
+      await BlogAuth.request(BlogApi.postPath(blog.id), changes, "PATCH");
       window.location.href = details;
     } catch (error) {
       const accessChanged = [401, 403, 404].includes(error.status);

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codomax Blog | Profile</title>
+  <link rel="stylesheet" href="../create-blog/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Primary Navigation">
+      <a href="../home/index.html">Codomax Blog</a>
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../profile/index.html" aria-current="page">Profile</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Your Profile</h1>
+    <section class="editor-card" aria-label="Account and profile information">
+      <p id="profile-status" role="status">Loading your profile…</p>
+      <form id="profile-form" method="post" hidden>
+        <fieldset id="profile-fields" disabled>
+          <div class="form-group">
+            <label for="profile-email">Account Email</label>
+            <input type="text" id="profile-email" readonly>
+          </div>
+          <div class="form-group">
+            <label for="profile-name">Display Name</label>
+            <input type="text" id="profile-name" name="fullName" minlength="2" maxlength="100" autocomplete="name" required>
+          </div>
+          <div class="form-group">
+            <label for="profile-bio">Biography</label>
+            <textarea id="profile-bio" name="biography" rows="5" maxlength="500"></textarea>
+          </div>
+          <p>Member since <time id="profile-created"></time></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Save Profile</button>
+            <button type="button" id="profile-logout" class="btn-secondary">Logout</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
+    <nav aria-label="Footer Navigation">
+      <ul>
+        <li><a href="../home/index.html">Home</a></li>
+        <li><a href="../dashboard/index.html">Dashboard</a></li>
+        <li><a href="../profile/index.html">Profile</a></li>
+        <li><a href="../create-blog/index.html">Create Blog</a></li>
+        <li><a href="../login/index.html">Login</a></li>
+        <li><a href="../register/index.html">Register</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="../shared/api.js" defer></script>
+  <script src="../shared/auth.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
