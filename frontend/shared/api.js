@@ -7,6 +7,7 @@ const BlogApi = (() => {
       response = await fetch("/api" + path, {
         method,
         ...(path === "/auth/me" && { signal: AbortSignal.timeout(10000) }),
+        ...(["/auth/register", "/auth/login"].includes(path) && { signal: AbortSignal.timeout(15000) }),
         ...(body !== undefined && {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -22,6 +23,10 @@ const BlogApi = (() => {
       const error = new Error(result?.error?.message || "The blog server could not complete the request.");
       error.status = response.status;
       error.field = result?.error?.field;
+      if (error.status === 429) {
+        const retryAfter = Number(response.headers.get("Retry-After"));
+        if (Number.isSafeInteger(retryAfter) && retryAfter > 0) error.retryAfter = retryAfter;
+      }
       if (error.status === 401 && method !== "GET" && !path.startsWith("/auth/")) {
         document.dispatchEvent(new Event("blog-session-changed"));
       }

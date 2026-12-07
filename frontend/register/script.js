@@ -42,6 +42,39 @@ function initRegisterForm() {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const passwordPolicyRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const cooldownKey = "codomax-signup-retry-until";
+  let processing = false;
+  let retryUntil = 0;
+  let countdown;
+
+  try {
+    const saved = Number(sessionStorage.getItem(cooldownKey));
+    if (Number.isSafeInteger(saved) && saved > Date.now()) retryUntil = saved;
+  } catch {
+    // The countdown still works on this page when browser storage is disabled.
+  }
+
+  function updateSubmit() {
+    const seconds = Math.max(0, Math.ceil((retryUntil - Date.now()) / 1000));
+    submitButton.disabled = processing || seconds > 0;
+    if (seconds > 0) {
+      const minutes = Math.floor(seconds / 60);
+      const time = minutes ? `${minutes}m ${seconds % 60}s` : `${seconds}s`;
+      submitButton.textContent = `Retry in ${time}`;
+      return;
+    }
+    submitButton.textContent = processing ? "Creating account…" : "Create Account";
+    if (countdown) {
+      window.clearInterval(countdown);
+      countdown = undefined;
+    }
+  }
+
+  function startCountdown() {
+    updateSubmit();
+    countdown ??= window.setInterval(updateSubmit, 1000);
+  }
 
   function showFieldError(input, errorEl, message) {
     if (input) input.classList.toggle("input-invalid", Boolean(message));
@@ -56,7 +89,7 @@ function initRegisterForm() {
   }
 
   function clearAlert() {
-    if (!alertBox) return;
+    if (!alertBox || retryUntil > Date.now()) return;
     alertBox.textContent = "";
     alertBox.className = "alert";
     alertBox.hidden = true;
@@ -87,11 +120,15 @@ function initRegisterForm() {
     clearAlert();
   });
 
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = false;
+  if (retryUntil) {
+    showAlert("Registration is temporarily paused. Wait for the countdown before trying again.", "error");
+    startCountdown();
+  } else {
+    updateSubmit();
+  }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (submitButton.disabled) return;
+    if (processing || retryUntil > Date.now()) return;
     clearAlert();
 
     const fullNameValue = fullNameInput.value.trim();
@@ -155,29 +192,35 @@ function initRegisterForm() {
       return;
     }
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Creating account…";
+    processing = true;
+    updateSubmit();
     try {
-      await BlogApi.request("/auth/register", {
+      const result = await BlogApi.request("/auth/register", {
         fullName: fullNameValue,
         email: emailValue,
         password: passwordValue,
         termsAccepted,
       });
+      form.reset();
+      showAlert(result.message, "success");
     } catch (error) {
       if (error.field === "fullName") showFieldError(fullNameInput, fullNameError, error.message);
       if (error.field === "email") showFieldError(emailInput, emailError, error.message);
       if (error.field === "password") showFieldError(passwordInput, passwordError, error.message);
       if (error.field === "termsAccepted") showFieldError(null, termsError, error.message);
       showAlert(error.message, "error");
-      submitButton.disabled = false;
-      submitButton.textContent = "Create Account";
-      return;
+      if (error.status === 429) {
+        retryUntil = Date.now() + (error.retryAfter || 60) * 1000;
+        try {
+          sessionStorage.setItem(cooldownKey, String(retryUntil));
+        } catch {
+          // Keep the cooldown in memory if browser storage is disabled.
+        }
+        startCountdown();
+      }
+    } finally {
+      processing = false;
+      updateSubmit();
     }
-
-    form.reset();
-    showAlert("Check your email for the confirmation link, then log in.", "success");
-    submitButton.disabled = false;
-    submitButton.textContent = "Create Account";
   });
 }

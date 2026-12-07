@@ -10,7 +10,18 @@ function supabaseProvider(env = process.env) {
   const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: "pkce" } };
   const client = createClient(url.origin, key, options);
   return {
-    auth: () => createClient(url.origin, key, options).auth,
+    auth: (onRateLimit) => createClient(url.origin, key, {
+      ...options,
+      ...(onRateLimit && {
+        global: {
+          fetch: async (input, init) => {
+            const response = await fetch(input, init);
+            if (response.status === 429) onRateLimit(response.headers.get("Retry-After"));
+            return response;
+          },
+        },
+      }),
+    }).auth,
     db: (accessToken) => accessToken ? createClient(url.origin, key, {
       ...options,
       accessToken: async () => accessToken,

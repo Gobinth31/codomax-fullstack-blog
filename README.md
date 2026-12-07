@@ -54,6 +54,12 @@ Keep local environment files out of Git. A service-role key and an application d
 3. Import `Gobinth31/codomax-fullstack-blog` into the dedicated Vercel project, with `feature/fullstack-blog` as the production branch. Set the three required environment variables. Use the repository root and its Express preset. `npm run build` prepares CDN files and keeps the private HTML out of the static output.
 4. Verify `GET /api/health`, complete registration with a dedicated inbox, and exercise profile and blog CRUD before publishing the live URL.
 
+### Signup and email delivery
+
+- Open **Logs → Auth** in the dedicated Supabase project and check the signup error code at the time of the failed request. `over_email_send_rate_limit` points to an email limit. `over_request_rate_limit` points to a request limit. The registration form honors the provider's `Retry-After` header when available and waits for a manual retry.
+- Supabase's built-in sender is limited to project-team addresses and two emails per hour per project. Signup confirmation also has a default 60-second per-user interval. For public registration, configure a verified sender under **Authentication → Emails → SMTP Settings** and review **Authentication → Rate Limits**. Keep confirmation and abuse protection enabled. [Supabase Auth limits](https://supabase.com/docs/guides/auth/rate-limits) · [Custom SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
+- Accounts are identified by unique email addresses. Different accounts can use the same display name. Existing users can use the Login link on the registration page. Signup returns the same acknowledgement for a new request and a duplicate email.
+
 ## API
 
 | Method | Path | Description |

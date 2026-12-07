@@ -20,11 +20,40 @@ function passwordOf(password, registering) {
   return password;
 }
 
-function handleAuthError(error, action) {
-  if (error.status === 429) throw new ApiError(429, "Too many attempts. Please try again later.");
-  if (!error.status || error.status >= 500) throw new ApiError(503, "Authentication is temporarily unavailable.");
-  if (error.code === "email_not_confirmed") throw new ApiError(403, "Confirm your email before signing in.");
-  if (action === "login") throw new ApiError(401, "Invalid email or password.");
+const REGISTRATION_RECEIVED =
+  "Check your inbox and spam folder for a confirmation link. If you already have an account, log in.";
+
+function retrySeconds(header, fallback) {
+  if (!header) return fallback;
+  const seconds = /^\d+$/.test(header)
+    ? Number(header)
+    : Math.ceil((Date.parse(header) - Date.now()) / 1000);
+  return Number.isSafeInteger(seconds) && seconds >= 0 ? Math.max(1, seconds) : fallback;
+}
+
+async function authAttempt(provider, res, action, credentials) {
+  let retryAfter;
+  const auth = provider.auth((header) => { retryAfter = header; });
+  const { data, error } = action === "register"
+    ? await auth.signUp(credentials)
+    : await auth.signInWithPassword(credentials);
+  if (!error) return data;
+  if (action === "register" && ["user_already_exists", "email_exists"].includes(error.code)) return;
+
+  const emailLimited = error.code === "over_email_send_rate_limit";
+  if (error.status === 429 || emailLimited || error.code === "over_request_rate_limit") {
+    res.set("Retry-After", String(retrySeconds(retryAfter, emailLimited ? 3600 : 60)));
+    throw new ApiError(429, emailLimited
+      ? "Confirmation email sending is temporarily limited. Check your inbox and spam folder before trying again."
+      : "Too many authentication requests. Wait before trying again.");
+  }
+  if (!error.status || error.status >= 500) {
+    throw new ApiError(503, "Could not reach the authentication service. Please try again shortly.");
+  }
+  if (action === "login" && error.code === "email_not_confirmed") {
+    throw new ApiError(403, "Confirm your email before signing in. Check your inbox and spam folder.");
+  }
+  if (action === "login") throw new ApiError(401, "Invalid email or password. Check your details and try again.");
   if (error.code === "weak_password") throw new ApiError(400, "Choose a stronger password.", "password");
   throw new ApiError(400, "Registration could not be completed.");
 }
@@ -40,11 +69,10 @@ function createAuthRouter(provider, origin) {
       throw new ApiError(400, "Enter a name with 2 to 100 characters.", "fullName");
     }
     if (req.body.termsAccepted !== true) throw new ApiError(400, "Accept the terms to continue.", "termsAccepted");
-    const { error } = await provider.auth().signUp({
+    await authAttempt(provider, res, "register", {
       email, password, options: { data: { full_name: fullName }, emailRedirectTo: origin + "/login/index.html?confirmed=1" },
     });
-    if (error && !["user_already_exists", "email_exists"].includes(error.code)) handleAuthError(error, "register");
-    res.status(202).json({ message: "If this email can register, check your inbox for a confirmation link before signing in." });
+    res.status(202).json({ message: REGISTRATION_RECEIVED });
   });
 
   router.get("/confirm", async (req, res) => {
@@ -62,8 +90,7 @@ function createAuthRouter(provider, origin) {
     if (req.body.rememberMe !== undefined && typeof req.body.rememberMe !== "boolean") {
       throw new ApiError(400, "Remember me must be a boolean.");
     }
-    const { data, error } = await provider.auth().signInWithPassword({ email, password });
-    if (error) handleAuthError(error, "login");
+    const data = await authAttempt(provider, res, "login", { email, password });
     if (!data?.session) throw new ApiError(503, "Authentication is temporarily unavailable.");
     setCookies(req, res, data.session, req.body.rememberMe === true);
     res.json({ message: "Signed in." });

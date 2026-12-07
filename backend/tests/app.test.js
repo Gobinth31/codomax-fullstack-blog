@@ -1,7 +1,10 @@
 const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const { createServer } = require("node:http");
 const { test } = require("node:test");
 const request = require("supertest");
 const { createApp } = require("../src/app");
+const { supabaseProvider } = require("../src/config/supabase");
 const { makeProvider } = require("./fixtures/provider");
 
 const origin = "https://blog.example.test";
@@ -43,7 +46,9 @@ test("preserves email confirmation UX and resumes sessions across app instances"
   assert.deepEqual(body, { message: "Signed in." });
   assert.match(headers["set-cookie"][0], /HttpOnly; Secure; SameSite=Lax/);
   const cookies = headers["set-cookie"].map((cookie) => cookie.split(";")[0]);
-  await app.post("/api/auth/register").send(account).expect(202);
+  const fresh = await app.post("/api/auth/register").send({ ...account, email: "second@example.test" }).expect(202);
+  const duplicate = await app.post("/api/auth/register").send({ ...account, email: " FIRST@EXAMPLE.TEST " }).expect(202);
+  assert.deepEqual(duplicate.body, fresh.body);
   await app.post("/api/auth/login").send({ ...account, password: "WrongPass42" }).expect(401);
   await app.get("/api/auth/confirm?token_hash=valid-test-confirmation-token")
     .expect(303).expect("Location", "/login/index.html?confirmed=1");
@@ -57,6 +62,53 @@ test("preserves email confirmation UX and resumes sessions across app instances"
   const rotatedCookies = rotated.map((value) => value.split(";")[0]).join("; ");
   await second.post("/api/auth/logout").set("Cookie", rotatedCookies).send({}).expect(200);
   await second.get("/api/auth/me").set("Cookie", rotatedCookies).expect(401);
+});
+
+test("maps Supabase auth limits and login errors without retrying signup or leaking provider details", async (t) => {
+  const calls = [];
+  let reply;
+  const upstream = createServer((req, res) => {
+    calls.push(req.url);
+    req.resume();
+    const { status, code, retryAfter } = reply;
+    res.writeHead(status, {
+      "Content-Type": "application/json",
+      "x-supabase-api-version": "2024-01-01",
+      ...(retryAfter && { "Retry-After": retryAfter }),
+    });
+    res.end(JSON.stringify({ code, message: "private provider diagnostic" }));
+  });
+  upstream.listen(0, "127.0.0.1");
+  t.after(() => new Promise((resolve) => upstream.close(resolve)));
+  await once(upstream, "listening");
+  const provider = supabaseProvider({
+    SUPABASE_URL: `http://127.0.0.1:${upstream.address().port}`,
+    SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_fixture",
+  });
+  const app = request(createApp({ provider, origin }));
+
+  reply = { status: 429, code: "over_email_send_rate_limit", retryAfter: "42" };
+  const limited = await app.post("/api/auth/register").send(account).expect(429).expect("Retry-After", "42");
+  assert.match(limited.body.error.message, /Confirmation email sending/);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /^\/auth\/v1\/signup/);
+
+  reply = { status: 429, code: "over_request_rate_limit" };
+  const requestsLimited = await app.post("/api/auth/register").send(account).expect(429).expect("Retry-After", "60");
+  assert.match(requestsLimited.body.error.message, /Too many authentication requests/);
+  assert.equal(calls.length, 2);
+
+  reply = { status: 429, code: "over_email_send_rate_limit" };
+  await app.post("/api/auth/register").send(account).expect(429).expect("Retry-After", "3600");
+
+  const credentials = { email: account.email, password: account.password };
+  reply = { status: 400, code: "email_not_confirmed" };
+  await app.post("/api/auth/login").send(credentials).expect(403).expect(/Confirm your email/);
+  reply = { status: 400, code: "invalid_credentials" };
+  await app.post("/api/auth/login").send(credentials).expect(401).expect(/Invalid email or password/);
+  reply = { status: 503 };
+  await app.post("/api/auth/login").send(credentials).expect(503).expect(/Could not reach the authentication service/);
+  assert.equal(calls.length, 6);
 });
 
 test("renders a personal dashboard and enforces ownership in all blog mutations", async () => {

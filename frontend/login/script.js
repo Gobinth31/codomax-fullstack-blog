@@ -113,9 +113,6 @@ function initLoginForm() {
       return;
     }
 
-    showAlert("Login successful! Redirecting to your dashboard...", "success");
-    window.setTimeout(() => {
-      window.location.href = "../dashboard/index.html";
-    }, 500);
+    window.location.replace("/dashboard/index.html");
   });
 }
