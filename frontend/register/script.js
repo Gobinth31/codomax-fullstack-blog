@@ -1,33 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-  initActiveNav();
   initPasswordToggle("password", "toggle-password", "password");
   initPasswordToggle("confirm-password", "toggle-confirm-password", "confirm password");
   initRegisterForm();
 });
-
-function initActiveNav() {
-  const navLinks = document.querySelectorAll("header nav ul a");
-  if (!navLinks.length) return;
-
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-  navLinks.forEach((link) => {
-    try {
-      const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, "");
-      if (currentPath && linkPath === currentPath) {
-        link.setAttribute("aria-current", "page");
-      } else if (currentPath.endsWith("/register") || currentPath.endsWith("/register/index.html")) {
-        if (link.getAttribute("href")?.includes("../register/index.html")) {
-          link.setAttribute("aria-current", "page");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      }
-    } catch {
-      // Ignore malformed href values
-    }
-  });
-}
 
 function initPasswordToggle(inputId, buttonId, labelSubject) {
   const passwordInput = document.getElementById(inputId);

@@ -1,32 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-  initActiveNav();
   initPasswordToggle();
   initLoginForm();
 });
-
-function initActiveNav() {
-  const navLinks = document.querySelectorAll("header nav ul a");
-  if (!navLinks.length) return;
-
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-  navLinks.forEach((link) => {
-    try {
-      const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, "");
-      if (currentPath && linkPath === currentPath) {
-        link.setAttribute("aria-current", "page");
-      } else if (currentPath.endsWith("/login") || currentPath.endsWith("/login/index.html")) {
-        if (link.getAttribute("href")?.includes("../login/index.html")) {
-          link.setAttribute("aria-current", "page");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      }
-    } catch {
-      // Ignore malformed href values
-    }
-  });
-}
 
 function initPasswordToggle() {
   const passwordInput = document.getElementById("password");

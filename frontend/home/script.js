@@ -1,45 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-  initActiveNav();
-  initMobileNav();
   initSmoothScroll();
   loadBlogs();
 });
-
-function initActiveNav() {
-  const navLinks = document.querySelectorAll("header nav ul a");
-  if (!navLinks.length) return;
-
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-  navLinks.forEach((link) => {
-    try {
-      const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, "");
-      if (currentPath && linkPath === currentPath) {
-        link.setAttribute("aria-current", "page");
-      } else if (currentPath.endsWith("/home") || currentPath.endsWith("/home/index.html")) {
-        if (link.getAttribute("href")?.includes("../home/index.html")) {
-          link.setAttribute("aria-current", "page");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      }
-    } catch {
-      // Ignore malformed href values
-    }
-  });
-}
-
-function initMobileNav() {
-  const toggleBtn = document.querySelector("[data-menu-toggle], #menu-toggle, .menu-toggle");
-  const navList = document.querySelector("header nav ul");
-  if (!toggleBtn || !navList) return;
-
-  toggleBtn.addEventListener("click", () => {
-    const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
-    toggleBtn.setAttribute("aria-expanded", String(!isExpanded));
-    navList.hidden = isExpanded;
-  });
-}
 
 function initSmoothScroll() {
   const anchorLinks = document.querySelectorAll('a[href^="#"]');

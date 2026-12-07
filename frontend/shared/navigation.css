@@ -1,0 +1,115 @@
+body[data-session="guest"] main[hidden],
+.nav-feedback[hidden],
+.nav-retry[hidden],
+.nav-profile-panel[hidden] {
+  display: none;
+}
+
+[data-session-nav="primary"] {
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.nav-profile {
+  position: relative;
+}
+
+.nav-profile-toggle,
+.nav-profile-logout,
+.nav-retry {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-profile-toggle::after {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 0 0.18em 0.5em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.nav-profile-toggle:hover,
+.nav-profile-toggle[aria-expanded="true"],
+.nav-profile-logout:hover,
+.nav-retry:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.nav-profile-toggle:focus-visible,
+.nav-profile-logout:focus-visible,
+.nav-retry:focus-visible,
+.nav-profile-panel a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.nav-profile-panel {
+  position: absolute;
+  inset: calc(100% + 0.35rem) 0 auto auto;
+  z-index: 1;
+  display: grid;
+  gap: 0.25rem;
+  width: min(17rem, calc(100vw - 2rem));
+  padding: 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-profile-name,
+.nav-profile-email {
+  display: block;
+  padding: 0 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.nav-profile-name {
+  color: var(--color-text);
+}
+
+.nav-profile-email {
+  margin-bottom: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.nav-profile-logout {
+  text-align: left;
+}
+
+.nav-profile-logout:disabled {
+  cursor: wait;
+}
+
+.nav-feedback {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.nav-retry {
+  color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+  .nav-profile {
+    position: static;
+  }
+
+  .nav-profile-panel {
+    inset: calc(100% - 0.25rem) var(--space-md) auto;
+    width: auto;
+  }
+}

@@ -1,36 +1,8 @@
 const DRAFT_STORAGE_KEY = "codomax_blog_draft";
 
 document.addEventListener("DOMContentLoaded", () => {
-  initActiveNav();
   initCreateBlogForm();
 });
-
-function initActiveNav() {
-  const navLinks = document.querySelectorAll("header nav ul a");
-  if (!navLinks.length) return;
-
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-  navLinks.forEach((link) => {
-    try {
-      const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, "");
-      if (currentPath && linkPath === currentPath) {
-        link.setAttribute("aria-current", "page");
-      } else if (
-        currentPath.endsWith("/create-blog") ||
-        currentPath.endsWith("/create-blog/index.html")
-      ) {
-        if (link.getAttribute("href")?.includes("../create-blog/index.html")) {
-          link.setAttribute("aria-current", "page");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      }
-    } catch {
-      // Ignore malformed href values
-    }
-  });
-}
 
 function initCreateBlogForm() {
   const form = document.getElementById("create-blog-form");

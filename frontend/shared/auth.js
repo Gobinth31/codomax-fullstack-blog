@@ -1,4 +1,6 @@
 const BlogAuth = (() => {
+  let logoutRequest;
+
   function goToLogin() {
     window.location.replace("/login/index.html");
   }
@@ -12,9 +14,13 @@ const BlogAuth = (() => {
     }
   }
 
-  async function logout() {
-    await request("/auth/logout", {});
-    goToLogin();
+  function logout() {
+    if (!logoutRequest) {
+      logoutRequest = request("/auth/logout", {}).then(goToLogin).finally(() => {
+        logoutRequest = undefined;
+      });
+    }
+    return logoutRequest;
   }
 
   return { request, logout, goToLogin };

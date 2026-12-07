@@ -1,9 +1,12 @@
 const BlogApi = (() => {
+  let sessionRequest;
+
   async function request(path, body, method = body === undefined ? "GET" : "POST") {
     let response;
     try {
       response = await fetch("/api" + path, {
         method,
+        ...(path === "/auth/me" && { signal: AbortSignal.timeout(10000) }),
         ...(body !== undefined && {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -19,19 +22,28 @@ const BlogApi = (() => {
       const error = new Error(result?.error?.message || "The blog server could not complete the request.");
       error.status = response.status;
       error.field = result?.error?.field;
+      if (error.status === 401 && method !== "GET" && !path.startsWith("/auth/")) {
+        document.dispatchEvent(new Event("blog-session-changed"));
+      }
       throw error;
     }
     if (!result) throw new Error("The blog server returned an invalid response.");
     return result;
   }
 
-  async function currentUser() {
-    try {
-      return (await request("/auth/me")).user;
-    } catch (error) {
-      if (error.status === 401) return null;
-      throw error;
+  function currentUser() {
+    if (!sessionRequest) {
+      sessionRequest = request("/auth/me").then(({ user }) => {
+        if (!user?.id) throw new Error("The server returned an invalid session.");
+        return user;
+      }).catch((error) => {
+        if (error.status === 401) return null;
+        throw error;
+      }).finally(() => {
+        sessionRequest = undefined;
+      });
     }
+    return sessionRequest;
   }
 
   function formatDate(date) {

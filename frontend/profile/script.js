@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }, "PATCH");
       populate(profile);
       show("Profile saved.");
+      document.dispatchEvent(new Event("blog-session-changed"));
     } catch (error) {
       show(error.message);
     } finally {

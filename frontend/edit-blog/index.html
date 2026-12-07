@@ -6,18 +6,14 @@
   <title>Codomax Blog | Edit Blog</title>
   <link rel="stylesheet" href="../create-blog/style.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/navigation.css">
 </head>
-<body>
+<body data-session="required">
   <header>
-    <nav aria-label="Primary Navigation">
+    <nav aria-label="Primary Navigation" data-session-nav="primary">
       <a href="../home/index.html">Codomax Blog</a>
       <ul>
-        <li><a href="../home/index.html">Home</a></li>
-        <li><a href="../dashboard/index.html">Dashboard</a></li>
-        <li><a href="../profile/index.html">Profile</a></li>
-        <li><a href="../create-blog/index.html">Create Blog</a></li>
-        <li><a href="../login/index.html">Login</a></li>
-        <li><a href="../register/index.html">Register</a></li>
+        <li><a href="/home/index.html">Home</a></li>
       </ul>
     </nav>
   </header>
@@ -65,20 +61,16 @@
 
   <footer>
     <p>&copy; 2026 Codomax Full Stack Blog. All rights reserved.</p>
-    <nav aria-label="Footer Navigation">
+    <nav aria-label="Footer Navigation" data-session-nav="footer">
       <ul>
-        <li><a href="../home/index.html">Home</a></li>
-        <li><a href="../dashboard/index.html">Dashboard</a></li>
-        <li><a href="../profile/index.html">Profile</a></li>
-        <li><a href="../create-blog/index.html">Create Blog</a></li>
-        <li><a href="../login/index.html">Login</a></li>
-        <li><a href="../register/index.html">Register</a></li>
+        <li><a href="/home/index.html">Home</a></li>
       </ul>
     </nav>
   </footer>
 
   <script src="../shared/api.js" defer></script>
   <script src="../shared/auth.js" defer></script>
+  <script src="../shared/navigation.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
