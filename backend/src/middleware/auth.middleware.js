@@ -1,4 +1,4 @@
-const { parseCookie } = require("cookie");
+const { parse: parseCookie } = require("cookie");
 const { ApiError } = require("./error.middleware");
 const { createStore } = require("../store/supabase.store");
 

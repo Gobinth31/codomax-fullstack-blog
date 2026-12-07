@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const { once } = require("node:events");
 const { createServer } = require("node:http");
+const path = require("node:path");
 const { test } = require("node:test");
 const request = require("supertest");
 const { createApp } = require("../src/app");
@@ -33,10 +35,32 @@ test("protects private HTML and APIs while serving public assets from the Vercel
     await app.get(`/${page}/script.js`).expect(200);
     await app.get(`/${page}/style.css`).expect(200);
   }
+  for (const asset of ["api.js", "auth.js", "navigation.js", "navigation.css"]) {
+    await app.get(`/shared/${asset}`).expect(200);
+  }
   await app.get("/.env").expect(404);
   await app.get("/api/profile").expect(401);
   await app.get("/api/profile/blogs").expect(401);
   await app.post("/api/blogs").send(article).expect(401);
+});
+
+test("the production Express entry point loads with require(esm) disabled", () => {
+  execFileSync(process.execPath, ["--no-require-module", "-e", `
+    const assert = require("node:assert/strict");
+    assert.equal(process.features.require_module, false);
+    const app = require("./app");
+    assert.equal(typeof app, "function");
+    assert.equal(app.get("secureCookies"), true);
+  `], {
+    cwd: path.resolve(__dirname, "../.."),
+    env: {
+      ...process.env,
+      VERCEL: "1",
+      APP_ORIGIN: "https://blog.example.test",
+      SUPABASE_URL: "https://supabase.example.test",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_fixture",
+    },
+  });
 });
 
 test("preserves email confirmation UX and resumes sessions across app instances", async () => {
